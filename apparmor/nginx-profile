@@ -1,0 +1,50 @@
+# AppArmor security profile for Nginx
+# Restricts Nginx to only the files and capabilities it legitimately needs
+# Place this file at: /etc/apparmor.d/usr.sbin.nginx
+
+#include <tunables/global>
+
+/usr/sbin/nginx {
+    #include <abstractions/base>
+    #include <abstractions/nameservice>
+    #include <abstractions/openssl>
+
+    # Capabilities
+    capability net_bind_service,
+    capability dac_override,
+    capability setuid,
+    capability setgid,
+
+    # Nginx binary itself
+    /usr/sbin/nginx                     mr,
+
+    # Configuration files
+    /etc/nginx/**                       r,
+    /etc/ssl/**                         r,
+
+    # Log files
+    /var/log/nginx/                     rw,
+    /var/log/nginx/**                   rw,
+
+    # Web root — read only
+    /var/www/html/**                    r,
+    /usr/share/nginx/**                 r,
+
+    # PID and lock files
+    /run/nginx.pid                      rw,
+    /var/run/nginx.pid                  rw,
+    /var/lock/nginx.lock                rw,
+
+    # Temp files for buffering
+    /var/lib/nginx/**                   rw,
+    /tmp/nginx/**                       rw,
+
+    # Proc read access
+    /proc/*/net/if_inet6                r,
+    /proc/*/net/ipv6_route              r,
+
+    # Deny everything else explicitly
+    deny /etc/shadow                    r,
+    deny /root/**                       rw,
+    deny /home/**                       rw,
+}
